@@ -1,0 +1,4 @@
+# No external dependencies.
+# This project uses only the Python standard library
+# (hashlib, hmac, secrets, argparse, pathlib, getpass, unittest).
+# Requires Python 3.9 or newer (developed and intended for Python 3.13).

@@ -1,0 +1,2 @@
+CodeNova Cybersecurity Internship - Batch 02
+This is a sample file used to demonstrate hashing and verification.

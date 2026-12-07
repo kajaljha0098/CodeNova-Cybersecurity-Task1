@@ -1,0 +1,78 @@
+$ python -m cryptoutil hash text "hello world"
+Algorithm : SHA-256
+Input     : text (11 bytes)
+Digest    : b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9
+[exit code: 0]
+
+$ python -m cryptoutil hash text "hello world" -a sha512
+Algorithm : SHA-512
+Input     : text (11 bytes)
+Digest    : 309ecc489c12d6eb4cc40f50c902f2b4d0ed77ee511a7c7a9bcd3ca86d4cd86f989dd35bc5ff499670da34255b45b0cfd830e81f605dcf7dc5542e93ae9cd76f
+[exit code: 0]
+
+$ python -m cryptoutil hash file samples/sample.txt
+Algorithm : SHA-256
+Input     : file 'samples/sample.txt' (113 bytes)
+Digest    : bd9de44b7dd4e32d3779a72d4bf0de96a3de4b391e3097b515c5cb1badffa7ea
+[exit code: 0]
+
+$ python -m cryptoutil salt -n 16
+Random salt (16 bytes, hex):
+23d38bb154c12b920c693b9a60717fe1
+[exit code: 0]
+
+$ python -m cryptoutil pbkdf2 --password MyPassw0rd --salt 73616c74 --iterations 600000
+Warning: passing the password on the command line may expose it in shell history. Omit the option to be prompted securely instead.
+Warning: salt is only 4 bytes; 16+ is recommended.
+Algorithm   : PBKDF2-HMAC-SHA-256
+Iterations  : 600,000
+Salt (hex)  : 73616c74
+Key length  : 32 bytes
+Derived key : 53b3535cee38638b07539950fd3a51613337a9cb97303dcdca3b3037c55699b5
+Time taken  : 0.128 s
+Keep the salt: you need the same salt + iterations to get the same key again.
+[exit code: 0]
+
+$ python -m cryptoutil hmac generate --text "pay 100 to alice" --key s3cret
+Warning: passing the secret key on the command line may expose it in shell history. Omit the option to be prompted securely instead.
+Algorithm : HMAC-SHA-256
+Input     : text
+HMAC tag  : 19f941a25cf13c11cac73f2e38f32fa2c1ca3e5ef6c250ed341612a04a48a1c6
+[exit code: 0]
+
+$ python -m cryptoutil hmac verify --text "pay 100 to alice" --key s3cret --mac 19f941a25cf13c11cac73f2e38f32fa2c1ca3e5ef6c250ed341612a04a48a1c6
+Warning: passing the secret key on the command line may expose it in shell history. Omit the option to be prompted securely instead.
+[OK]   HMAC is valid: the data is unchanged and the key is correct.
+[exit code: 0]
+
+$ python -m cryptoutil hmac verify --text "pay 900 to alice" --key s3cret --mac 19f941a25cf13c11cac73f2e38f32fa2c1ca3e5ef6c250ed341612a04a48a1c6
+Warning: passing the secret key on the command line may expose it in shell history. Omit the option to be prompted securely instead.
+[FAIL] HMAC does NOT match: wrong key, wrong tag, or the data was changed.
+[exit code: 1]
+
+$ python -m cryptoutil verify samples/sample.txt --hash bd9de44b7dd4e32d3779a72d4bf0de96a3de4b391e3097b515c5cb1badffa7ea
+File      : samples/sample.txt
+Algorithm : SHA-256
+Expected  : bd9de44b7dd4e32d3779a72d4bf0de96a3de4b391e3097b515c5cb1badffa7ea
+Actual    : bd9de44b7dd4e32d3779a72d4bf0de96a3de4b391e3097b515c5cb1badffa7ea
+[OK]   Hashes match: the file is intact.
+[exit code: 0]
+
+$ python -m cryptoutil verify samples/corrupted_copy.txt --hash bd9de44b7dd4e32d3779a72d4bf0de96a3de4b391e3097b515c5cb1badffa7ea
+File      : samples/corrupted_copy.txt
+Algorithm : SHA-256
+Expected  : bd9de44b7dd4e32d3779a72d4bf0de96a3de4b391e3097b515c5cb1badffa7ea
+Actual    : 731701901f72fce8864a25be012fc298fb166ef0f67fd0320c3dc885299dca0d
+[FAIL] Hashes differ: the file is corrupted or has been modified.
+[exit code: 1]
+
+$ python -m cryptoutil hash file missing.txt
+Error: File not found: missing.txt
+[exit code: 2]
+
+$ python -m cryptoutil pbkdf2 --password x --iterations 0
+usage: cryptoutil pbkdf2 [-h] [--password PASSWORD] [--salt SALT]
+                         [-i ITERATIONS] [-l LENGTH] [-a {sha256,sha512}]
+cryptoutil pbkdf2: error: argument -i/--iterations: must be 1 or greater
+[exit code: 2]
+
